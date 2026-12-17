@@ -1,7 +1,9 @@
 package libs
 
+import "encoding/json/v2"
+
 type PaymentResult struct {
-	Body string
+	Body        string
 	RequestData map[string]any
 }
 
@@ -46,4 +48,25 @@ type WechatConfig struct {
 	Currency                   string       `json:"currency"`                   // 交易币种，默认为 CNY。
 	PublicKeyPath              string       `json:"publicKeyPath"`              // 微信支付平台公钥文件路径。
 	PublicKeySerial            string       `json:"publicKeySerial"`            // 微信支付平台公钥 ID 或序列号。
+}
+
+/**
+* 获取响应内容原文（字符串）
+ */
+func (result *PaymentResult) GetBody() string {
+	return result.Body
+}
+
+// 获取响应内容
+func (result *PaymentResult) GetResponse() (any, error) {
+	var response any
+	if err := json.Unmarshal([]byte(result.Body), &response); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+// 获取请求的数据
+func (result *PaymentResult) GetRequestData() map[string]any {
+	return result.RequestData
 }

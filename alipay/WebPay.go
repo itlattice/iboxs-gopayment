@@ -4,19 +4,15 @@ import (
 	"errors"
 	"fmt"
 	"html"
-	"net/http"
 	"strings"
 
 	"github.com/itlattice/iboxs-gopayment/libs"
 )
 
-func (data *AlipayPayData) StartWebPay(requests ...*http.Request) (*libs.PaymentResult, error) {
-	if data.Config == nil {
-		config, configerror := GetAlipayConfig()
-		if configerror != nil {
-			return nil, errors.New("配置信息缺失")
-		}
-		data.SetConfig(config)
+func (data *AlipayPayData) StartWebPay(isMobile bool) (*libs.PaymentResult, error) {
+	configErr:=data.ConfigHandle()
+	if configErr!=nil {
+		return nil,errors.New("配置信息错误")
 	}
 	options := map[string]any{
 		"out_trade_no": data.OrderInfo.No,
@@ -24,12 +20,8 @@ func (data *AlipayPayData) StartWebPay(requests ...*http.Request) (*libs.Payment
 		"subject":      data.OrderInfo.Subject,
 		"product_code": "FAST_INSTANT_TRADE_PAY",
 	}
-	request := (*http.Request)(nil)
-	if len(requests) > 0 {
-		request = requests[0]
-	}
 	var err error
-	if libs.IsMobileRequest(request) && data.Config.HasMobile {
+	if isMobile && data.Config.HasMobile {
 		options, err = GetRequestPublicData(data, "alipay.trade.wap.pay", options)
 	} else {
 		options, err = GetRequestPublicData(data, "alipay.trade.page.pay", options)

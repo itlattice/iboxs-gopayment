@@ -11,6 +11,9 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"fmt"
+	"io"
+	"net/http"
+	"net/url"
 	"sort"
 	"strings"
 	"time"
@@ -155,4 +158,54 @@ func sign(content, privateKey, signType string) (string, error) {
 		return "", fmt.Errorf("sign alipay request: %w", err)
 	}
 	return base64.StdEncoding.EncodeToString(signed), nil
+}
+
+func CurlPost(endpoint string, postData map[string]any, format string) (map[string]any, error) {
+	form := url.Values{}
+	for key, value := range postData {
+		if value == nil {
+			continue
+		}
+		text, err := paramString(value)
+		if err != nil {
+			return nil, fmt.Errorf("encode parameter %q: %w", key, err)
+		}
+		form.Set(key, text)
+	}
+
+	charset := "utf-8"
+	if config, err := GetAlipayConfig(); err == nil && config.Charset != "" {
+		charset = config.Charset
+	}
+	request, err := http.NewRequest(http.MethodPost, endpoint, strings.NewReader(form.Encode()))
+	if err != nil {
+		return nil, fmt.Errorf("create alipay request: %w", err)
+	}
+	request.Header.Set("Content-Type", "application/x-www-form-urlencoded; charset="+charset)
+
+	client := &http.Client{Timeout: 30 * time.Second}
+	response, err := client.Do(request)
+	if err != nil {
+		return nil, fmt.Errorf("send alipay request: %w", err)
+	}
+	defer response.Body.Close()
+	body, err := io.ReadAll(response.Body)
+	if err != nil {
+		return nil, fmt.Errorf("read alipay response: %w", err)
+	}
+	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
+		return nil, fmt.Errorf("alipay returned HTTP %d: %s", response.StatusCode, strings.TrimSpace(string(body)))
+	}
+	if !strings.EqualFold(format, "json") {
+		return map[string]any{"body": string(body)}, nil
+	}
+
+	var result map[string]any
+	if err := json.Unmarshal(body, &result); err != nil {
+		return nil, fmt.Errorf("decode alipay JSON response: %w", err)
+	}
+	if result == nil {
+		return nil, fmt.Errorf("decode alipay JSON response: expected an object")
+	}
+	return result, nil
 }

@@ -1,6 +1,8 @@
 package libs
 
 type PaymentResult struct {
+	Body string
+	RequestData map[string]any
 }
 
 type OrderInfo struct {

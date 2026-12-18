@@ -13,6 +13,11 @@ type OrderInfo struct {
 	Subject string //订单名称
 }
 
+type TradeNoData struct {
+	TradeNo    string `json:"trade_no"`     //支付接口的交易编号
+	OutTradeNo string `json:"out_trade_no"` // 本系统的单号
+}
+
 // AlipayConfig 保存支付宝开放平台的应用配置。
 type AlipayConfig struct {
 	PublicKey     string `json:"publicKey"`     // 支付宝公钥，用于验签。

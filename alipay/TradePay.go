@@ -8,6 +8,7 @@ import (
 	"github.com/itlattice/iboxs-gopayment/libs"
 )
 
+// 启动付款码当面付
 func (data *AlipayPayData) StartTradePay(authCode string, scene string) (*libs.PaymentResult, error) {
 	configErr := data.ConfigHandle()
 	if configErr != nil {

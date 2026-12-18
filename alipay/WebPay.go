@@ -9,10 +9,11 @@ import (
 	"github.com/itlattice/iboxs-gopayment/libs"
 )
 
+// 启动网页支付，参数为是否是手机请求
 func (data *AlipayPayData) StartWebPay(isMobile bool) (*libs.PaymentResult, error) {
-	configErr:=data.ConfigHandle()
-	if configErr!=nil {
-		return nil,errors.New("配置信息错误")
+	configErr := data.ConfigHandle()
+	if configErr != nil {
+		return nil, errors.New("配置信息错误")
 	}
 	options := map[string]any{
 		"out_trade_no": data.OrderInfo.No,

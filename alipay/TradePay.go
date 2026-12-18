@@ -32,11 +32,11 @@ func (data *AlipayPayData) StartTradePay(authCode string, scene string) (*libs.P
 	}
 	response, ok := result["alipay_trade_pay_response"]
 	if !ok {
-		return nil, errors.New("alipay response is missing alipay_trade_pay_response")
+		return nil, errors.New("支付宝响应缺少 alipay_trade_pay_response 字段")
 	}
 	body, err := json.Marshal(response)
 	if err != nil {
-		return nil, fmt.Errorf("marshal alipay response: %w", err)
+		return nil, fmt.Errorf("序列化支付宝响应失败：%w", err)
 	}
 	return &libs.PaymentResult{
 		Body:        string(body),

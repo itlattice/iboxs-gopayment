@@ -11,7 +11,7 @@ var (
 	wechatConfig *WechatConfig
 )
 
-var ErrConfigNotSet = errors.New("payment configuration is not set")
+var ErrConfigNotSet = errors.New("支付配置未设置")
 
 // SetBasicConfig stores payment configuration for the lifetime of the process.
 func SetBasicConfig(alipay *AlipayConfig, wechat *WechatConfig) {

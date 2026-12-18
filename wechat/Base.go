@@ -71,7 +71,7 @@ func (data *WechatPayData) GetAppID(scene string) string {
 
 func (data *WechatPayData) GetRequestPublicData(requestData map[string]any) (map[string]any, error) {
 	if data == nil || data.Config == nil {
-		return nil, fmt.Errorf("wechat config is not set")
+		return nil, fmt.Errorf("微信支付配置未设置")
 	}
 	params := make(map[string]any, len(requestData)+len(data.Options)+1)
 	for key, value := range requestData {
@@ -86,12 +86,12 @@ func (data *WechatPayData) GetRequestPublicData(requestData map[string]any) (map
 
 func (data *WechatPayData) WechatV3Post(urlPath string, params map[string]any) (*libs.PaymentResult, error) {
 	if data == nil || data.Config == nil {
-		return nil, fmt.Errorf("wechat config is not set")
+		return nil, fmt.Errorf("微信支付配置未设置")
 	}
 	endpoint := strings.TrimRight(data.Config.Host, "/") + "/" + strings.TrimLeft(urlPath, "/")
 	authorization, body, err := data.getAuthorzation(endpoint, params, http.MethodPost)
 	if err != nil {
-		return nil, fmt.Errorf("wechat v3 request signing: %w", err)
+		return nil, fmt.Errorf("微信支付 v3 请求签名失败：%w", err)
 	}
 	headers := map[string]string{
 		"Authorization": authorization,
@@ -114,11 +114,11 @@ func JsonPost(endpoint string, headers map[string]string, data string) (map[stri
 	}
 	response, err := result.GetResponse()
 	if err != nil {
-		return nil, fmt.Errorf("decode wechat JSON response: %w", err)
+		return nil, fmt.Errorf("解析微信 JSON 响应失败：%w", err)
 	}
 	object, ok := response.(map[string]any)
 	if !ok {
-		return nil, fmt.Errorf("decode wechat JSON response: expected an object")
+		return nil, fmt.Errorf("解析微信 JSON 响应失败：响应不是对象")
 	}
 	return object, nil
 }
@@ -130,11 +130,11 @@ func HttpGet(endpoint string, headers map[string]string) (map[string]any, error)
 	}
 	response, err := result.GetResponse()
 	if err != nil {
-		return nil, fmt.Errorf("decode wechat JSON response: %w", err)
+		return nil, fmt.Errorf("解析微信 JSON 响应失败：%w", err)
 	}
 	object, ok := response.(map[string]any)
 	if !ok {
-		return nil, fmt.Errorf("decode wechat JSON response: expected an object")
+		return nil, fmt.Errorf("解析微信 JSON 响应失败：响应不是对象")
 	}
 	return object, nil
 }
@@ -142,40 +142,40 @@ func HttpGet(endpoint string, headers map[string]string) (map[string]any, error)
 func doJSONRequest(method, endpoint string, headers map[string]string, body io.Reader) (*libs.PaymentResult, error) {
 	request, err := http.NewRequest(method, endpoint, body)
 	if err != nil {
-		return nil, fmt.Errorf("create wechat request: %w", err)
+		return nil, fmt.Errorf("创建微信请求失败：%w", err)
 	}
 	for key, value := range headers {
 		request.Header.Set(key, value)
 	}
 	response, err := (&http.Client{Timeout: requestTimeout}).Do(request)
 	if err != nil {
-		return nil, fmt.Errorf("send wechat request: %w", err)
+		return nil, fmt.Errorf("发送微信请求失败：%w", err)
 	}
 	defer response.Body.Close()
 	responseBody, err := io.ReadAll(response.Body)
 	if err != nil {
-		return nil, fmt.Errorf("read wechat response: %w", err)
+		return nil, fmt.Errorf("读取微信响应失败：%w", err)
 	}
 	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
-		return nil, fmt.Errorf("wechat returned HTTP %d: %s", response.StatusCode, strings.TrimSpace(string(responseBody)))
+		return nil, fmt.Errorf("微信返回 HTTP %d：%s", response.StatusCode, strings.TrimSpace(string(responseBody)))
 	}
 	return &libs.PaymentResult{Body: string(responseBody)}, nil
 }
 
 func (data *WechatPayData) getAuthorzation(endpoint string, params map[string]any, method string) (string, string, error) {
 	if data == nil || data.Config == nil {
-		return "", "", fmt.Errorf("wechat config is not set")
+		return "", "", fmt.Errorf("微信支付配置未设置")
 	}
 	parsedURL, err := url.Parse(endpoint)
 	if err != nil {
-		return "", "", fmt.Errorf("parse request URL: %w", err)
+		return "", "", fmt.Errorf("解析请求地址失败：%w", err)
 	}
 	body := ""
 	method = strings.ToUpper(method)
 	if method == http.MethodPost || method == http.MethodPut || method == http.MethodPatch {
 		encoded, marshalErr := json.Marshal(params)
 		if marshalErr != nil {
-			return "", "", fmt.Errorf("marshal request body: %w", marshalErr)
+			return "", "", fmt.Errorf("序列化请求体失败：%w", marshalErr)
 		}
 		body = string(encoded)
 	}
@@ -194,7 +194,7 @@ func (data *WechatPayData) getAuthorzation(endpoint string, params map[string]an
 	signContent := fmt.Sprintf("%s\n%s\n%d\n%s\n%s\n", method, path, timestamp, nonce, body)
 	privateKey, err := os.ReadFile(data.Config.MerchantPrivateKeyFilePath)
 	if err != nil {
-		return "", "", fmt.Errorf("read merchant private key: %w", err)
+		return "", "", fmt.Errorf("读取商户私钥失败：%w", err)
 	}
 	signature, err := rsaSHA256Sign(signContent, privateKey)
 	if err != nil {
@@ -207,38 +207,38 @@ func (data *WechatPayData) getAuthorzation(endpoint string, params map[string]an
 func rsaSHA256Sign(content string, privateKeyPEM []byte) (string, error) {
 	block, _ := pem.Decode(privateKeyPEM)
 	if block == nil {
-		return "", errors.New("invalid merchant private key PEM")
+		return "", errors.New("商户私钥 PEM 格式无效")
 	}
 	key, err := x509.ParsePKCS1PrivateKey(block.Bytes)
 	if err != nil {
 		parsed, parseErr := x509.ParsePKCS8PrivateKey(block.Bytes)
 		if parseErr != nil {
-			return "", fmt.Errorf("parse merchant private key: %w", parseErr)
+			return "", fmt.Errorf("解析商户私钥失败：%w", parseErr)
 		}
 		var ok bool
 		key, ok = parsed.(*rsa.PrivateKey)
 		if !ok {
-			return "", errors.New("merchant private key is not RSA")
+			return "", errors.New("商户私钥不是 RSA 私钥")
 		}
 	}
 	normalized := strings.ReplaceAll(strings.ReplaceAll(content, "\r\n", "\n"), "\r", "")
 	digest := sha256.Sum256([]byte(normalized))
 	signature, err := rsa.SignPKCS1v15(rand.Reader, key, crypto.SHA256, digest[:])
 	if err != nil {
-		return "", fmt.Errorf("sign wechat request: %w", err)
+		return "", fmt.Errorf("微信请求签名失败：%w", err)
 	}
 	return base64.StdEncoding.EncodeToString(signature), nil
 }
 
 func getRandStr(length int) (string, error) {
 	if length < 0 {
-		return "", errors.New("random string length must not be negative")
+		return "", errors.New("随机字符串长度不能为负数")
 	}
 	const alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 	result := make([]byte, length)
 	randomBytes := make([]byte, length)
 	if _, err := rand.Read(randomBytes); err != nil {
-		return "", fmt.Errorf("generate nonce: %w", err)
+		return "", fmt.Errorf("生成随机字符串失败：%w", err)
 	}
 	for index, value := range randomBytes {
 		result[index] = alphabet[int(value)%len(alphabet)]

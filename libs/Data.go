@@ -75,3 +75,29 @@ func (result *PaymentResult) GetResponse() (any, error) {
 func (result *PaymentResult) GetRequestData() map[string]any {
 	return result.RequestData
 }
+
+type NotifyData struct {
+	Provider       string            // 支付渠道名称，例如 alipay 或 wechat。
+	Params         map[string]string // 支付宝回调验签后的原始参数；微信回调使用 RawData 保存原始数据。
+	RawData        map[string]any    // 微信回调解密后的完整业务数据。
+	TradeNo        string            // 支付平台交易号；支付宝对应 trade_no，微信对应 transaction_id。
+	OutTradeNo     string            // 商户订单号，支付宝和微信均对应 out_trade_no。
+	ReceiptAmount  string            // 商户实际收到的金额；支付宝单位为元，微信单位为分。
+	BuyerPayAmount string            // 买家实际支付金额；支付宝单位为元，微信对应 payer_total，单位为分。
+	Success        bool              // 是否已通过验签并成功解析通知数据。
+}
+
+type AlipayNotifyReuqest struct {
+	Config *AlipayConfig     // 支付宝配置信息；为空时使用进程级默认配置。
+	Params map[string]string // 支付宝异步通知的 POST 参数，包括 sign 和 sign_type。
+	Echo   bool              // 是否需要由上层调用方输出支付宝要求的 success 或 fail 响应。
+}
+
+type WechatNotifyRequest struct {
+	Config    *WechatConfig // 微信支付配置；为空时使用进程级默认配置。
+	Body      string        // 微信支付回调的完整原始 JSON 请求体，验签时必须保持原文不变。
+	Timestamp string        // 请求头 Wechatpay-Timestamp 的值，用于构造验签串。
+	Nonce     string        // 请求头 Wechatpay-Nonce 的值，用于构造验签串。
+	Signature string        // 请求头 Wechatpay-Signature 的 base64 编码签名。
+	Serial    string        // 请求头 Wechatpay-Serial 的平台证书或平台公钥序列号。
+}

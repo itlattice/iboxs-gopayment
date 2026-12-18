@@ -38,7 +38,7 @@ func GetAlipayConfig() (*AlipayConfig, error) {
 
 func GetRequestPublicData(data *AlipayPayData, method string, requestData map[string]any) (map[string]any, error) {
 	if data == nil || data.Config == nil {
-		return nil, fmt.Errorf("alipay config is not set")
+		return nil, fmt.Errorf("支付宝配置未设置")
 	}
 	params := make(map[string]any)
 	for key, value := range requestData {
@@ -49,7 +49,7 @@ func GetRequestPublicData(data *AlipayPayData, method string, requestData map[st
 	}
 	bizContent, err := json.Marshal(params)
 	if err != nil {
-		return nil, fmt.Errorf("marshal alipay business content: %w", err)
+		return nil, fmt.Errorf("序列化支付宝业务内容失败：%w", err)
 	}
 	charset := data.Config.Charset
 	if charset == "" {
@@ -96,7 +96,7 @@ func signContent(params map[string]any) (string, error) {
 		}
 		text, err := paramString(value)
 		if err != nil {
-			return "", fmt.Errorf("encode parameter %q: %w", key, err)
+			return "", fmt.Errorf("编码参数 %q 失败：%w", key, err)
 		}
 		if text == "" || strings.HasPrefix(text, "@") {
 			continue
@@ -129,18 +129,18 @@ func sign(content, privateKey, signType string) (string, error) {
 	}
 	block, _ := pem.Decode(keyBytes)
 	if block == nil {
-		return "", fmt.Errorf("invalid alipay RSA private key")
+		return "", fmt.Errorf("支付宝 RSA 私钥格式无效")
 	}
 	key, err := x509.ParsePKCS1PrivateKey(block.Bytes)
 	if err != nil {
 		parsed, parseErr := x509.ParsePKCS8PrivateKey(block.Bytes)
 		if parseErr != nil {
-			return "", fmt.Errorf("parse alipay RSA private key: %w", err)
+			return "", fmt.Errorf("解析支付宝 RSA 私钥失败：%w", err)
 		}
 		var ok bool
 		key, ok = parsed.(*rsa.PrivateKey)
 		if !ok {
-			return "", fmt.Errorf("alipay private key is not RSA")
+			return "", fmt.Errorf("支付宝私钥不是 RSA 私钥")
 		}
 	}
 	var digest []byte
@@ -156,7 +156,7 @@ func sign(content, privateKey, signType string) (string, error) {
 	}
 	signed, err := rsa.SignPKCS1v15(rand.Reader, key, hash, digest)
 	if err != nil {
-		return "", fmt.Errorf("sign alipay request: %w", err)
+		return "", fmt.Errorf("支付宝请求签名失败：%w", err)
 	}
 	return base64.StdEncoding.EncodeToString(signed), nil
 }
@@ -169,7 +169,7 @@ func CurlPost(endpoint string, postData map[string]any, format string) (map[stri
 		}
 		text, err := paramString(value)
 		if err != nil {
-			return nil, fmt.Errorf("encode parameter %q: %w", key, err)
+			return nil, fmt.Errorf("编码参数 %q 失败：%w", key, err)
 		}
 		form.Set(key, text)
 	}
@@ -180,22 +180,22 @@ func CurlPost(endpoint string, postData map[string]any, format string) (map[stri
 	}
 	request, err := http.NewRequest(http.MethodPost, endpoint, strings.NewReader(form.Encode()))
 	if err != nil {
-		return nil, fmt.Errorf("create alipay request: %w", err)
+		return nil, fmt.Errorf("创建支付宝请求失败：%w", err)
 	}
 	request.Header.Set("Content-Type", "application/x-www-form-urlencoded; charset="+charset)
 
 	client := &http.Client{Timeout: 30 * time.Second}
 	response, err := client.Do(request)
 	if err != nil {
-		return nil, fmt.Errorf("send alipay request: %w", err)
+		return nil, fmt.Errorf("发送支付宝请求失败：%w", err)
 	}
 	defer response.Body.Close()
 	body, err := io.ReadAll(response.Body)
 	if err != nil {
-		return nil, fmt.Errorf("read alipay response: %w", err)
+		return nil, fmt.Errorf("读取支付宝响应失败：%w", err)
 	}
 	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
-		return nil, fmt.Errorf("alipay returned HTTP %d: %s", response.StatusCode, strings.TrimSpace(string(body)))
+		return nil, fmt.Errorf("支付宝返回 HTTP %d：%s", response.StatusCode, strings.TrimSpace(string(body)))
 	}
 	if !strings.EqualFold(format, "json") {
 		return map[string]any{"body": string(body)}, nil
@@ -203,10 +203,10 @@ func CurlPost(endpoint string, postData map[string]any, format string) (map[stri
 
 	var result map[string]any
 	if err := json.Unmarshal(body, &result); err != nil {
-		return nil, fmt.Errorf("decode alipay JSON response: %w", err)
+		return nil, fmt.Errorf("解析支付宝 JSON 响应失败：%w", err)
 	}
 	if result == nil {
-		return nil, fmt.Errorf("decode alipay JSON response: expected an object")
+		return nil, fmt.Errorf("解析支付宝 JSON 响应失败：响应不是对象")
 	}
 	return result, nil
 }

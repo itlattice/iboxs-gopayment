@@ -19,7 +19,7 @@ func (data *AlipayPayData) StartTradeQuery() (*libs.PaymentResult, error) {
 	} else if data.TradeNoInfo.TradeNo != "" {
 		options["trade_no"] = data.TradeNoInfo.TradeNo
 	} else {
-		return nil, errors.New("TradeNo和OutTradeNo不能同时为空")
+		return nil, errors.New("交易号和商户订单号不能同时为空")
 	}
 	var err error
 	options, err = GetRequestPublicData(data, "alipay.trade.query", options)
@@ -32,11 +32,11 @@ func (data *AlipayPayData) StartTradeQuery() (*libs.PaymentResult, error) {
 	}
 	response, ok := result["alipay_trade_query_response"]
 	if !ok {
-		return nil, errors.New("alipay response is missing alipay_trade_query_response")
+		return nil, errors.New("支付宝响应缺少 alipay_trade_query_response 字段")
 	}
 	body, err := json.Marshal(response)
 	if err != nil {
-		return nil, fmt.Errorf("marshal alipay response: %w", err)
+		return nil, fmt.Errorf("序列化支付宝响应失败：%w", err)
 	}
 	return &libs.PaymentResult{
 		Body:        string(body),

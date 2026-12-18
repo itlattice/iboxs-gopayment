@@ -2,5 +2,6 @@
 .vs
 .claude
 
-payment_test.go
 testwebpay.html
+*_test.go
+

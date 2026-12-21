@@ -8,6 +8,7 @@ import (
 	"github.com/itlattice/iboxs-gopayment/libs"
 )
 
+// 统一收单交易查询
 func (data *AlipayPayData) StartTradeQuery() (*libs.PaymentResult, error) {
 	configErr := data.ConfigHandle()
 	if configErr != nil {

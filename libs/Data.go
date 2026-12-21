@@ -28,7 +28,6 @@ type AlipayConfig struct {
 	Charset       string `json:"charset"`       // 请求与响应使用的字符编码。
 	SignType      string `json:"sign_type"`     // 签名算法类型，通常为 RSA2。
 	GatewayURL    string `json:"gatewayUrl"`    // 支付宝网关地址。
-	HasMobile     bool   `json:"has_mobile"`    // 是否已开通手机 H5 网页支付。
 }
 
 // WechatAppIDs 保存与微信商户号绑定的各端应用 ID。

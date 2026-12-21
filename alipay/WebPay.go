@@ -22,8 +22,8 @@ func (data *AlipayPayData) StartWebPay(isMobile bool) (*libs.PaymentResult, erro
 		"product_code": "FAST_INSTANT_TRADE_PAY",
 	}
 	var err error
-	if isMobile && data.Config.HasMobile {
-		options, err = GetRequestPublicData(data, "alipay.trade.wap.pay", options)
+	if isMobile {
+		return data.StartQrCodePay()
 	} else {
 		options, err = GetRequestPublicData(data, "alipay.trade.page.pay", options)
 	}

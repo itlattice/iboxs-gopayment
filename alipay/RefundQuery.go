@@ -28,7 +28,7 @@ func (data *AlipayPayData) StartRefundQuery(outRequestNo string) (*libs.PaymentR
 	if err != nil {
 		return nil, err
 	}
-	result, err := CurlPost(data.Config.GatewayURL, options, "json")
+	result, HttpCode, err := CurlPost(data.Config.GatewayURL, options, "json")
 	if err != nil {
 		return nil, err
 	}
@@ -42,6 +42,7 @@ func (data *AlipayPayData) StartRefundQuery(outRequestNo string) (*libs.PaymentR
 	}
 	return &libs.PaymentResult{
 		Body:        string(body),
+		HttpStatus:  HttpCode,
 		RequestData: options,
 	}, nil
 }

@@ -27,7 +27,7 @@ func (data *AlipayPayData) StartTradeClose() (*libs.PaymentResult, error) {
 	if err != nil {
 		return nil, err
 	}
-	result, err := CurlPost(data.Config.GatewayURL, options, "json")
+	result, httpCode, err := CurlPost(data.Config.GatewayURL, options, "json")
 	if err != nil {
 		return nil, err
 	}
@@ -41,6 +41,7 @@ func (data *AlipayPayData) StartTradeClose() (*libs.PaymentResult, error) {
 	}
 	return &libs.PaymentResult{
 		Body:        string(body),
+		HttpStatus:  httpCode,
 		RequestData: options,
 	}, nil
 }

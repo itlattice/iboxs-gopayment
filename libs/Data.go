@@ -3,8 +3,10 @@ package libs
 import "encoding/json/v2"
 
 type PaymentResult struct {
-	Body        string
-	RequestData map[string]any
+	Body         string
+	HttpStatus   int
+	RequestData  map[string]any // 原始请求参数。
+	ResponseData map[string]any // 已解析的响应数据；为空时按 JSON 解析响应原文。
 }
 
 type OrderInfo struct {
@@ -63,6 +65,9 @@ func (result *PaymentResult) GetBody() string {
 
 // 获取响应内容
 func (result *PaymentResult) GetResponse() (any, error) {
+	if result.ResponseData != nil {
+		return result.ResponseData, nil
+	}
 	var response any
 	if err := json.Unmarshal([]byte(result.Body), &response); err != nil {
 		return nil, err

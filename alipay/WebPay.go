@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"html"
+	"net/http"
 	"strings"
 
 	"github.com/itlattice/iboxs-gopayment/libs"
@@ -33,6 +34,7 @@ func (data *AlipayPayData) StartWebPay(isMobile bool) (*libs.PaymentResult, erro
 	htmlBody := data.buildRequestForm(options)
 	return &libs.PaymentResult{
 		Body:        htmlBody,
+		HttpStatus:  http.StatusOK,
 		RequestData: options,
 	}, nil
 }

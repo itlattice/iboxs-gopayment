@@ -23,3 +23,15 @@ func WechatPay(no string, amount int, orderName string) *wechat.WechatPayData {
 		},
 	}
 }
+
+/*
+*
+微信交易处理类接口
+含接口：
+  - 交易查询接口
+*/
+func WechatTradeProcess(no *libs.TradeNoData) *wechat.WechatPayData {
+	return &wechat.WechatPayData{
+		TradeNoInfo: *no,
+	}
+}

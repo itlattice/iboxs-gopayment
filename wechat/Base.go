@@ -84,6 +84,24 @@ func (data *WechatPayData) GetRequestPublicData(requestData map[string]any) (map
 	return params, nil
 }
 
+func (data *WechatPayData) WechatV3Get(urlPath string) (*libs.PaymentResult, error) {
+	if data == nil || data.Config == nil {
+		return nil, fmt.Errorf("微信支付配置未设置")
+	}
+	endpoint := strings.TrimRight(data.Config.Host, "/") + "/" + strings.TrimLeft(urlPath, "/")
+	authorization, _, err := data.getAuthorzation(endpoint, nil, http.MethodGet)
+	if err != nil {
+		return nil, fmt.Errorf("微信支付 v3 请求签名失败：%w", err)
+	}
+	headers := map[string]string{
+		"Authorization": authorization,
+		"Accept":        "application/json",
+		"Content-Type":  "application/json",
+		"User-Agent":    "iboxs-gopayment",
+	}
+	return doJSONRequest(http.MethodGet, endpoint, headers, nil)
+}
+
 func (data *WechatPayData) WechatV3Post(urlPath string, params map[string]any) (*libs.PaymentResult, error) {
 	if data == nil || data.Config == nil {
 		return nil, fmt.Errorf("微信支付配置未设置")
@@ -156,10 +174,7 @@ func doJSONRequest(method, endpoint string, headers map[string]string, body io.R
 	if err != nil {
 		return nil, fmt.Errorf("读取微信响应失败：%w", err)
 	}
-	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
-		return nil, fmt.Errorf("微信返回 HTTP %d：%s", response.StatusCode, strings.TrimSpace(string(responseBody)))
-	}
-	return &libs.PaymentResult{Body: string(responseBody)}, nil
+	return &libs.PaymentResult{Body: string(responseBody), HttpStatus: response.StatusCode}, nil
 }
 
 func (data *WechatPayData) getAuthorzation(endpoint string, params map[string]any, method string) (string, string, error) {
@@ -179,7 +194,7 @@ func (data *WechatPayData) getAuthorzation(endpoint string, params map[string]an
 		}
 		body = string(encoded)
 	}
-	nonce, err := getRandStr(32)
+	nonce, err := GetRandStr(32)
 	if err != nil {
 		return "", "", err
 	}
@@ -230,7 +245,7 @@ func rsaSHA256Sign(content string, privateKeyPEM []byte) (string, error) {
 	return base64.StdEncoding.EncodeToString(signature), nil
 }
 
-func getRandStr(length int) (string, error) {
+func GetRandStr(length int) (string, error) {
 	if length < 0 {
 		return "", errors.New("随机字符串长度不能为负数")
 	}

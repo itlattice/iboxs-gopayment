@@ -161,7 +161,7 @@ func sign(content, privateKey, signType string) (string, error) {
 	return base64.StdEncoding.EncodeToString(signed), nil
 }
 
-func CurlPost(endpoint string, postData map[string]any, format string) (map[string]any, error) {
+func CurlPost(endpoint string, postData map[string]any, format string) (map[string]any, int, error) {
 	form := url.Values{}
 	for key, value := range postData {
 		if value == nil {
@@ -169,7 +169,7 @@ func CurlPost(endpoint string, postData map[string]any, format string) (map[stri
 		}
 		text, err := paramString(value)
 		if err != nil {
-			return nil, fmt.Errorf("编码参数 %q 失败：%w", key, err)
+			return nil, 0, fmt.Errorf("编码参数 %q 失败：%w", key, err)
 		}
 		form.Set(key, text)
 	}
@@ -180,33 +180,33 @@ func CurlPost(endpoint string, postData map[string]any, format string) (map[stri
 	}
 	request, err := http.NewRequest(http.MethodPost, endpoint, strings.NewReader(form.Encode()))
 	if err != nil {
-		return nil, fmt.Errorf("创建支付宝请求失败：%w", err)
+		return nil, 0, fmt.Errorf("创建支付宝请求失败：%w", err)
 	}
 	request.Header.Set("Content-Type", "application/x-www-form-urlencoded; charset="+charset)
 
 	client := &http.Client{Timeout: 30 * time.Second}
 	response, err := client.Do(request)
 	if err != nil {
-		return nil, fmt.Errorf("发送支付宝请求失败：%w", err)
+		return nil, response.StatusCode, fmt.Errorf("发送支付宝请求失败：%w", err)
 	}
 	defer response.Body.Close()
 	body, err := io.ReadAll(response.Body)
 	if err != nil {
-		return nil, fmt.Errorf("读取支付宝响应失败：%w", err)
+		return nil, 0, fmt.Errorf("读取支付宝响应失败：%w", err)
 	}
 	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
-		return nil, fmt.Errorf("支付宝返回 HTTP %d：%s", response.StatusCode, strings.TrimSpace(string(body)))
+		return nil, response.StatusCode, fmt.Errorf("支付宝返回 HTTP %d：%s", response.StatusCode, strings.TrimSpace(string(body)))
 	}
 	if !strings.EqualFold(format, "json") {
-		return map[string]any{"body": string(body)}, nil
+		return map[string]any{"body": string(body)}, response.StatusCode, nil
 	}
 
 	var result map[string]any
 	if err := json.Unmarshal(body, &result); err != nil {
-		return nil, fmt.Errorf("解析支付宝 JSON 响应失败：%w", err)
+		return nil, response.StatusCode, fmt.Errorf("解析支付宝 JSON 响应失败：%w", err)
 	}
 	if result == nil {
-		return nil, fmt.Errorf("解析支付宝 JSON 响应失败：响应不是对象")
+		return nil, response.StatusCode, fmt.Errorf("解析支付宝 JSON 响应失败：响应不是对象")
 	}
-	return result, nil
+	return result, response.StatusCode, nil
 }

@@ -28,7 +28,7 @@ func (data *AlipayPayData) StartTradeRefund(refund int32) (*libs.PaymentResult, 
 	if err != nil {
 		return nil, err
 	}
-	result, err := CurlPost(data.Config.GatewayURL, options, "json")
+	result, httpCode, err := CurlPost(data.Config.GatewayURL, options, "json")
 	if err != nil {
 		return nil, err
 	}
@@ -41,6 +41,7 @@ func (data *AlipayPayData) StartTradeRefund(refund int32) (*libs.PaymentResult, 
 		return nil, fmt.Errorf("序列化支付宝响应失败：%w", err)
 	}
 	return &libs.PaymentResult{
+		HttpStatus:  httpCode,
 		Body:        string(body),
 		RequestData: options,
 	}, nil

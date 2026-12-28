@@ -98,8 +98,8 @@ type NotifyData struct {
 	RawData        map[string]any    // 微信回调解密后的完整业务数据。
 	TradeNo        string            // 支付平台交易号；支付宝对应 trade_no，微信对应 transaction_id。
 	OutTradeNo     string            // 商户订单号，支付宝和微信均对应 out_trade_no。
-	ReceiptAmount  string            // 商户实际收到的金额；支付宝单位为元，微信单位为分。
-	BuyerPayAmount string            // 买家实际支付金额；支付宝单位为元，微信对应 payer_total，单位为分。
+	ReceiptAmount  int64             // 商户实际收到的金额，统一以分为单位。
+	BuyerPayAmount int64             // 买家实际支付金额，统一以分为单位。
 	Success        bool              // 是否已通过验签并成功解析通知数据。
 }
 

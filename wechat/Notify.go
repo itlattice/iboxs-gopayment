@@ -12,6 +12,7 @@ import (
 	"encoding/pem"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 
 	"github.com/itlattice/iboxs-gopayment/libs"
@@ -152,18 +153,14 @@ func stringValue(value any) string {
 	return text
 }
 
-func numberValue(value any) string {
+func numberValue(value any) int64 {
 	if value == nil {
-		return ""
+		return 0
 	}
-	switch number := value.(type) {
-	case float64:
-		return fmt.Sprintf("%.0f", number)
-	case json.Number:
-		return number.String()
-	case string:
-		return number
-	default:
-		return strings.TrimSpace(fmt.Sprint(value))
+	text := strings.TrimSpace(fmt.Sprint(value))
+	number, err := strconv.ParseInt(text, 10, 64)
+	if err != nil {
+		return 0
 	}
+	return number
 }

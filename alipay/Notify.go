@@ -9,7 +9,9 @@ import (
 	"encoding/base64"
 	"encoding/pem"
 	"fmt"
+	"math"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/itlattice/iboxs-gopayment/libs"
@@ -78,10 +80,56 @@ func NotifyCheck(req *libs.AlipayNotifyReuqest) (*libs.NotifyData, error) {
 		PayStatus:      alipayPayStatus(params["trade_status"]),
 		TradeNo:        params["trade_no"],
 		OutTradeNo:     params["out_trade_no"],
-		ReceiptAmount:  params["receipt_amount"],
-		BuyerPayAmount: params["buyer_pay_amount"],
+		ReceiptAmount:  alipayAmountToFen(params["receipt_amount"]),
+		BuyerPayAmount: alipayAmountToFen(params["buyer_pay_amount"]),
 		Success:        true,
 	}, nil
+}
+
+func alipayAmountToFen(amount string) int64 {
+	amount = strings.TrimSpace(amount)
+	if amount == "" || strings.HasPrefix(amount, "-") {
+		return 0
+	}
+
+	parts := strings.Split(amount, ".")
+	if len(parts) > 2 || parts[0] == "" {
+		return 0
+	}
+	for _, digit := range parts[0] {
+		if digit < '0' || digit > '9' {
+			return 0
+		}
+	}
+
+	whole, err := strconv.ParseInt(parts[0], 10, 64)
+	if err != nil || whole > math.MaxInt64/100 {
+		return 0
+	}
+	fen := whole * 100
+	if len(parts) == 1 {
+		return fen
+	}
+	fraction := parts[1]
+	if len(fraction) > 2 {
+		return 0
+	}
+	for _, digit := range fraction {
+		if digit < '0' || digit > '9' {
+			return 0
+		}
+	}
+	if len(fraction) == 1 {
+		fraction += "0"
+	}
+	if fraction != "" {
+		cents, err := strconv.ParseInt(fraction, 10, 64)
+		if err != nil || fen > math.MaxInt64-cents {
+			return 0
+		}
+		fen += cents
+	}
+	return fen
 }
 
 func alipayPayStatus(status string) libs.PayStatus {

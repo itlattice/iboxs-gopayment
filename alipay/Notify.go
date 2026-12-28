@@ -76,12 +76,12 @@ func NotifyCheck(req *libs.AlipayNotifyReuqest) (*libs.NotifyData, error) {
 	params := cloneNotifyParams(req.Params)
 	return &libs.NotifyData{
 		Provider:       "alipay",
-		Params:         params,
-		PayStatus:      alipayPayStatus(params["trade_status"]),
-		TradeNo:        params["trade_no"],
-		OutTradeNo:     params["out_trade_no"],
-		ReceiptAmount:  alipayAmountToFen(params["receipt_amount"]),
-		BuyerPayAmount: alipayAmountToFen(params["buyer_pay_amount"]),
+		RawData:        params,
+		PayStatus:      alipayPayStatus(req.Params["trade_status"]),
+		TradeNo:        req.Params["trade_no"],
+		OutTradeNo:     req.Params["out_trade_no"],
+		ReceiptAmount:  alipayAmountToFen(req.Params["receipt_amount"]),
+		BuyerPayAmount: alipayAmountToFen(req.Params["buyer_pay_amount"]),
 		Success:        true,
 	}, nil
 }
@@ -191,8 +191,8 @@ func parsePublicKey(publicKey string) (*rsa.PublicKey, error) {
 	return publicKeyResult, nil
 }
 
-func cloneNotifyParams(params map[string]string) map[string]string {
-	clone := make(map[string]string, len(params))
+func cloneNotifyParams(params map[string]string) map[string]any {
+	clone := make(map[string]any, len(params))
 	for key, value := range params {
 		clone[key] = value
 	}

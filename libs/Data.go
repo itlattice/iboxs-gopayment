@@ -92,15 +92,14 @@ const (
 )
 
 type NotifyData struct {
-	Provider       string            // 支付渠道名称，例如 alipay 或 wechat。
-	Params         map[string]string // 支付宝回调验签后的原始参数；微信回调使用 RawData 保存原始数据。
-	PayStatus      PayStatus         //支付状态
-	RawData        map[string]any    // 微信回调解密后的完整业务数据。
-	TradeNo        string            // 支付平台交易号；支付宝对应 trade_no，微信对应 transaction_id。
-	OutTradeNo     string            // 商户订单号，支付宝和微信均对应 out_trade_no。
-	ReceiptAmount  int64             // 商户实际收到的金额，统一以分为单位。
-	BuyerPayAmount int64             // 买家实际支付金额，统一以分为单位。
-	Success        bool              // 是否已通过验签并成功解析通知数据。
+	Provider       string         // 支付渠道名称，例如 alipay 或 wechat。
+	PayStatus      PayStatus      //支付状态
+	RawData        map[string]any // 回调解密后的完整业务数据
+	TradeNo        string         // 支付平台交易号；支付宝对应 trade_no，微信对应 transaction_id。
+	OutTradeNo     string         // 商户订单号，支付宝和微信均对应 out_trade_no。
+	ReceiptAmount  int64          // 商户实际收到的金额，统一以分为单位。
+	BuyerPayAmount int64          // 买家实际支付金额，统一以分为单位。
+	Success        bool           // 是否已通过验签并成功解析通知数据。
 }
 
 type AlipayNotifyReuqest struct {

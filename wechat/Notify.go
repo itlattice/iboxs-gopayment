@@ -68,12 +68,30 @@ func NotifyCheck(req *libs.WechatNotifyRequest) (*libs.NotifyData, error) {
 	return &libs.NotifyData{
 		Provider:       "wechat",
 		RawData:        data,
+		PayStatus:      wechatPayStatus(stringValue(data["trade_state"])),
 		TradeNo:        stringValue(data["transaction_id"]),
 		OutTradeNo:     stringValue(data["out_trade_no"]),
 		ReceiptAmount:  numberValue(amount["total"]),
 		BuyerPayAmount: numberValue(amount["payer_total"]),
 		Success:        true,
 	}, nil
+}
+
+func wechatPayStatus(status string) libs.PayStatus {
+	switch status {
+	case "SUCCESS":
+		return libs.PayStatus_Success
+	case "CLOSED", "REVOKED":
+		return libs.PayStatus_PayClosed
+	case "USERPAYING":
+		return libs.PayStatus_Password
+	case "NOTPAY":
+		return libs.PayStatus_PayWait
+	case "PAYERROR", "REFUND":
+		return libs.PayStatus_Fail
+	default:
+		return libs.PayStatus_PayWait
+	}
 }
 
 func verifyNotifySignature(req *libs.WechatNotifyRequest) error {

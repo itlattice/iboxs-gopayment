@@ -80,9 +80,21 @@ func (result *PaymentResult) GetRequestData() map[string]any {
 	return result.RequestData
 }
 
+type PayStatus int16
+
+const (
+	PayStatus_Success   PayStatus = 100  //支付成功
+	PayStatus_Fail      PayStatus = -100 //支付失败
+	PayStatus_Password  PayStatus = 20   //等待密码
+	PayStatus_PayWait   PayStatus = 0    //等待支付
+	PayStatus_Paying    PayStatus = 10   //支付处理中
+	PayStatus_PayClosed PayStatus = -90  //支付关闭
+)
+
 type NotifyData struct {
 	Provider       string            // 支付渠道名称，例如 alipay 或 wechat。
 	Params         map[string]string // 支付宝回调验签后的原始参数；微信回调使用 RawData 保存原始数据。
+	PayStatus      PayStatus         //支付状态
 	RawData        map[string]any    // 微信回调解密后的完整业务数据。
 	TradeNo        string            // 支付平台交易号；支付宝对应 trade_no，微信对应 transaction_id。
 	OutTradeNo     string            // 商户订单号，支付宝和微信均对应 out_trade_no。

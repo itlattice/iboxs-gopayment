@@ -75,12 +75,26 @@ func NotifyCheck(req *libs.AlipayNotifyReuqest) (*libs.NotifyData, error) {
 	return &libs.NotifyData{
 		Provider:       "alipay",
 		Params:         params,
+		PayStatus:      alipayPayStatus(params["trade_status"]),
 		TradeNo:        params["trade_no"],
 		OutTradeNo:     params["out_trade_no"],
 		ReceiptAmount:  params["receipt_amount"],
 		BuyerPayAmount: params["buyer_pay_amount"],
 		Success:        true,
 	}, nil
+}
+
+func alipayPayStatus(status string) libs.PayStatus {
+	switch status {
+	case "TRADE_SUCCESS", "TRADE_FINISHED":
+		return libs.PayStatus_Success
+	case "TRADE_CLOSED":
+		return libs.PayStatus_PayClosed
+	case "WAIT_BUYER_PAY":
+		return libs.PayStatus_PayWait
+	default:
+		return libs.PayStatus_PayWait
+	}
 }
 
 func notifySignContent(params map[string]string) string {

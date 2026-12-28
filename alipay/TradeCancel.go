@@ -23,7 +23,7 @@ func (data *AlipayPayData) StartTradeCancel() (*libs.PaymentResult, error) {
 		return nil, errors.New("交易号和商户订单号不能同时为空")
 	}
 	var err error
-	options, err = GetRequestPublicData(data, "alipay.trade.cancel", options)
+	options, err = GetRequestPublicData(data, "alipay.trade.cancel", options, "")
 	if err != nil {
 		return nil, err
 	}

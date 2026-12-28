@@ -24,7 +24,7 @@ func (data *AlipayPayData) StartRefundQuery(outRequestNo string) (*libs.PaymentR
 	}
 	options["out_request_no"] = outRequestNo
 	var err error
-	options, err = GetRequestPublicData(data, "alipay.trade.fastpay.refund.query", options)
+	options, err = GetRequestPublicData(data, "alipay.trade.fastpay.refund.query", options, "")
 	if err != nil {
 		return nil, err
 	}

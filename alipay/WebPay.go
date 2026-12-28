@@ -11,7 +11,7 @@ import (
 )
 
 // 启动网页支付，参数为是否是手机请求
-func (data *AlipayPayData) StartWebPay(isMobile bool) (*libs.PaymentResult, error) {
+func (data *AlipayPayData) StartWebPay(isMobile bool, returnUrl string) (*libs.PaymentResult, error) {
 	configErr := data.ConfigHandle()
 	if configErr != nil {
 		return nil, errors.New("配置信息错误")
@@ -26,7 +26,7 @@ func (data *AlipayPayData) StartWebPay(isMobile bool) (*libs.PaymentResult, erro
 	if isMobile {
 		return data.StartQrCodePay()
 	} else {
-		options, err = GetRequestPublicData(data, "alipay.trade.page.pay", options)
+		options, err = GetRequestPublicData(data, "alipay.trade.page.pay", options, "")
 	}
 	if err != nil {
 		return nil, err

@@ -36,7 +36,7 @@ func GetAlipayConfig() (*AlipayConfig, error) {
 	return libs.GetAlipayConfig()
 }
 
-func GetRequestPublicData(data *AlipayPayData, method string, requestData map[string]any) (map[string]any, error) {
+func GetRequestPublicData(data *AlipayPayData, method string, requestData map[string]any, returnUrl string) (map[string]any, error) {
 	if data == nil || data.Config == nil {
 		return nil, fmt.Errorf("支付宝配置未设置")
 	}
@@ -59,6 +59,9 @@ func GetRequestPublicData(data *AlipayPayData, method string, requestData map[st
 	if signType == "" {
 		signType = "RSA2"
 	}
+	if returnUrl == "" {
+		returnUrl = data.Config.ReturnURL
+	}
 	publicParams := map[string]any{
 		"app_id":      data.Config.AppID,
 		"method":      method,
@@ -68,7 +71,7 @@ func GetRequestPublicData(data *AlipayPayData, method string, requestData map[st
 		"timestamp":   time.Now().Format("2006-01-02 15:04:05"),
 		"version":     "1.0",
 		"notify_url":  data.Config.NotifyURL,
-		"return_url":  data.Config.ReturnURL,
+		"return_url":  returnUrl,
 		"biz_content": string(bizContent),
 	}
 	content, err := signContent(publicParams)

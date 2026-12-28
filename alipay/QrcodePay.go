@@ -21,7 +21,7 @@ func (data *AlipayPayData) StartQrCodePay() (*libs.PaymentResult, error) {
 		"product_code": "QR_CODE_OFFLINE",
 	}
 	var err error
-	options, err = GetRequestPublicData(data, "alipay.trade.precreate", options)
+	options, err = GetRequestPublicData(data, "alipay.trade.precreate", options, "")
 	result, httpCode, err := CurlPost(data.Config.GatewayURL, options, "json")
 	if err != nil {
 		return nil, err

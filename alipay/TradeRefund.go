@@ -24,7 +24,7 @@ func (data *AlipayPayData) StartTradeRefund(refund int32) (*libs.PaymentResult, 
 	}
 	options["refund_amount"] = float64(refund) / 100.0
 	var err error
-	options, err = GetRequestPublicData(data, "alipay.trade.refund", options)
+	options, err = GetRequestPublicData(data, "alipay.trade.refund", options, "")
 	if err != nil {
 		return nil, err
 	}

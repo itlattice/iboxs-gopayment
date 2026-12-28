@@ -22,7 +22,7 @@ func (data *AlipayPayData) StartTradePay(authCode string, scene string) (*libs.P
 		"scene":        scene,
 	}
 	var err error
-	options, err = GetRequestPublicData(data, "alipay.trade.pay", options)
+	options, err = GetRequestPublicData(data, "alipay.trade.pay", options, "")
 	if err != nil {
 		return nil, err
 	}
